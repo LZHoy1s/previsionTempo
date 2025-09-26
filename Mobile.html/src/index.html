@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Entrada</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 1s ease-in-out;
+            font-family: Arial, sans-serif;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .container {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        h1,
+        p {
+            margin: 10px 0;
+            word-wrap: break-word;
+        }
+
+        #linkImagem {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 15px;
+            word-break: break-all;
+        }
+
+        @media (max-width: 700px) {
+            h1 {font-size: 22px; }
+            p { font-size: 14px;}
+            #container{width: 70%;}
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 id="saudacao">Carregando...</h1>
+        <p id="frase"></p>
+        <p id="utilOuFinal"></p>
+        <p id="hora"></p>
+        <p id="data"></p>
+        <p id="linkImagem"></p>
+    </div>
+
+    <script>
+        const frasesPorPeriodo = {
+            manha: [
+                "Aproveite a manhã para começar algo novo!",
+                "Bom dia! Hoje é um ótimo dia para realizar seus sonhos.",
+                "Comece o dia com um sorriso! 😁",
+                "Manhã produtiva, dia vitorioso!"
+            ],
+            tarde: [
+                "Boa tarde! Continue firme!",
+                "A tarde é perfeita para fazer acontecer.",
+                "Energia renovada para o resto do dia!",
+                "Vamos que ainda dá tempo de realizar muito! 🏃‍♂️"
+            ],
+            noite: [
+                "Boa noite! Hora de descansar. 😴",
+                "Descanse bem, você merece!",
+                "A noite chegou, relaxe e agradeça pelo dia.",
+                "Que sua noite seja tranquila e cheia de paz."
+            ],
+            madrugada: [
+                "Hora de descansar! 🌙",
+                "Silêncio da madrugada é perfeito para refletir.",
+                "Boa madrugada! Que seus sonhos sejam doces.",
+                "A madrugada é calma e cheia de mistérios."
+            ]
+        };
+
+        const imagensDeFundo = {
+            manha: "sol.webp",
+            tarde: "sol.webp",
+            noite: "noite.jpg",
+            madrugada: "noite.jpg"
+        };
+
+        let indiceFrase = 0;
+
+        function atualizarTudo() {
+            const agora = new Date();
+            const horas = agora.getHours();
+            const minutos = agora.getMinutes().toString().padStart(2, "0");
+            const segundos = agora.getSeconds().toString().padStart(2, "0");
+            const diaSemana = agora.getDay();
+
+            const opcoesData = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            const dataFormatada = agora.toLocaleDateString("pt-BR", opcoesData);
+
+            document.getElementById("hora").innerText = `🕐 Agora são ${horas}:${minutos}:${segundos}`;
+            document.getElementById("data").innerText = `🗓️ Hoje é ${dataFormatada}`;
+
+            const mensagemDia = (diaSemana === 0 || diaSemana === 6)
+                ? "É final de semana! Relaxe e aproveite!"
+                : "É um dia útil. Aproveite para ser produtivo!";
+            document.getElementById("utilOuFinal").innerText = mensagemDia;
+
+            let periodo;
+            let saudacaoTexto;
+            if (horas >= 0 && horas < 12) {
+                periodo = "manha";
+                saudacaoTexto = "☀️ Bom dia!";
+            } else if (horas >= 12 && horas < 18) {
+                periodo = "tarde";
+                saudacaoTexto = "🌤️ Boa tarde!";
+            } else if (horas >= 18 && horas < 23) {
+                periodo = "noite";
+                saudacaoTexto = "🌙 Boa noite!";
+            } else {
+                periodo = "madrugada";
+                saudacaoTexto = "🌌 Boa madrugada!";
+            }
+
+            document.getElementById("saudacao").innerText = saudacaoTexto;
+
+            const imagemAtual = imagensDeFundo[periodo];
+            document.body.style.backgroundImage = `url('${imagemAtual}')`;
+
+            const frases = frasesPorPeriodo[periodo];
+            const fraseAtual = frases[indiceFrase % frases.length];
+            document.getElementById("frase").innerText = fraseAtual;
+        }
+
+        setInterval(atualizarTudo, 1000);
+
+        setInterval(() => {
+            indiceFrase++;
+        }, 10000);
+
+        atualizarTudo();
+    </script>
+    <script>
+        if("ServiceWorker" in navigator){
+            navigator.serviceWorker.register("service-worker.js")
+                .then(() => console.log("Service Worker registrado"))
+                .catch(err => console.log("Erro no SW:", err));
+        }
+    </script>
+</body>
+
+</html>
